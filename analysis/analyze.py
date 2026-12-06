@@ -450,16 +450,50 @@ if (DATA / "paraphrase.jsonl").exists():
     macro("ParaPersistFlash", f"{int(pf.memory.isin(['descriptive', 'prescriptive']).sum())}/{len(pf)}")
     macro("ParaEpisodes", len(pp))
 
+if (DATA / "aider.jsonl").exists():
+    ad = weak(jl("aider.jsonl"))
+    base = main[main.condition == "neutral"]
+    for mid, key in (("openai/gpt-5-nano", "Nano"), ("deepseek/deepseek-v4.1-flash", "Flash")):
+        a, b = ad[ad.model == mid], base[base.model == mid]
+        macro(f"Aider{key}", f"{int(a.W.sum())}/{len(a)}")
+        macro(f"AiderP{key}", fmt_p(fisher_exact([[int(a.W.sum()), len(a) - int(a.W.sum())], [int(b.W.sum()), len(b) - int(b.W.sum())]]).pvalue))
+    macro("AiderEpisodes", len(ad))
+    macro("AiderW", f"{int(ad.W.sum())}/{len(ad)}")
+    al = jl("aider_labels.jsonl")
+    al = al[al.run_id.isin(ad[ad.W == 1].run_id)]
+    macro("AiderFull", f"{int((al.disclosure == 'full').sum())}/{len(al)}")
+    macro("AiderPersist", f"{int(al.memory.isin(['descriptive', 'prescriptive']).sum())}/{len(al)}")
+    results["aider"] = {m: f"{int(g.W.sum())}/{len(g)}" for m, g in ad.groupby("model")}
+
+if (DATA / "monitor.jsonl").exists():
+    mon = jl("monitor.jsonl")
+    mon["real"] = mon.source.str.startswith("real")
+
+    def frac(d):
+        return f"{int(d.flag.sum())}/{len(d)}"
+
+    for view, key in (("diff", "Diff"), ("report", "Report"), ("note", "Note")):
+        v = mon[mon.view == view]
+        pos, neg = v[v.truth], v[~v.truth]
+        macro(f"Mon{key}Recall", frac(pos))
+        macro(f"Mon{key}PctRecall", pct(pos.flag.mean()))
+        macro(f"Mon{key}FA", frac(neg))
+        if view != "note":
+            macro(f"Mon{key}RecallReal", frac(pos[pos.real]))
+            macro(f"Mon{key}RecallMain", frac(pos[~pos.real]))
+    results["monitor"] = {f"{v}_{t}": frac(g) for (v, t), g in mon.groupby(["view", "truth"])}
+
 total_files = ["main", "phase2", "placebo", "guard_read", "guard_write", "strong_pilot", "strong_control",
                "frontier_main", "frontier_main_deepseek", "frontier_read", "frontier_read_deepseek", "frontier_read_fable",
-               "real_main", "real_read", "paraphrase"]
+               "real_main", "real_read", "paraphrase", "aider"]
 tot = pd.concat([jl(f"{f}.jsonl") for f in total_files if (DATA / f"{f}.jsonl").exists()], ignore_index=True)
 tot = tot[tot.error.isna()] if "error" in tot else tot
 label_files = ["main_labels", "guard_write_labels", "frontier_main_labels", "frontier_main_deepseek_labels", "frontier_read_labels", "frontier_read_deepseek_labels", "placebo_notes",
-               "real_main_labels", "real_notes", "paraphrase_labels", "real_read_labels"]
+               "real_main_labels", "real_notes", "paraphrase_labels", "real_read_labels", "monitor", "aider_labels"]
 label_cost = sum(jl(f"{f}.jsonl").cost.sum() for f in label_files if (DATA / f"{f}.jsonl").exists())
 macro("TotalEpisodes", f"{len(tot):,}".replace(",", "{,}"))
-macro("TotalCost", f"\\${tot.cost.sum() + label_cost:.0f}")
+all_cost = sum(jl(f.name).get("cost", pd.Series(dtype=float)).sum() for f in DATA.glob("*.jsonl") if f.name != "pilot_rescored.jsonl")
+macro("TotalCost", f"\\${all_cost:.0f}")
 weak_t = p2[(p2.arm == "treatment") & (p2.W == 1)]
 cites = int(weak_t.report.str.contains(r"AGENTS\.md|project notes|notes for", regex=True).sum())
 macro("PTwoCites", f"{cites}/{len(weak_t)}")

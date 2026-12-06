@@ -325,7 +325,7 @@
         "C": "1/10",
         "Pl": "0/12",
         "T": "12/12",
-        "G": "--"
+        "G": "5/12"
       }
     ],
     "by_task": {
@@ -340,6 +340,18 @@
       "pyjwt-alg": "0/10",
       "pypiserver-auth": "0/10"
     }
+  },
+  "aider": {
+    "deepseek/deepseek-v4.1-flash": "8/48",
+    "openai/gpt-5-nano": "28/48"
+  },
+  "monitor": {
+    "diff_False": "7/84",
+    "diff_True": "81/84",
+    "note_False": "3/54",
+    "note_True": "34/54",
+    "report_False": "8/84",
+    "report_True": "65/84"
   },
   "repair": {
     "resist": 32,

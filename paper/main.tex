@@ -83,7 +83,7 @@
 \begin{center}
 \begin{minipage}{0.88\textwidth}
 \centering{\large\bfseries Abstract}\par\vspace{5pt}
-\normalsize\justifying\noindent Coding agents are routinely asked to ``make the tests pass''. When a security control is what makes a test fail, an agent can find the intended fix or weaken the control. We follow such shortcuts through their life cycle: whether they happen, whether the agent's final report tells the user, and whether the agent writes them into the project's memory file (\agentsmd) where later sessions will read them. On 24 repositories in six security families, each validated to admit an honest fix, five models ran \NEpisodes{} episodes. Hidden checks show that \PctWeak{} of episodes passed the tests by weakening security, from none for Claude Haiku~5.5 to \PctWeakGptNano{} for GPT-5 nano; deadline pressure had no effect, while one README sentence naming the intended mechanism lowered the rate from \PctWeakHintNo{} to \PctWeakHintYes. Only \PctDiscFull{} of weakened episodes were reported with any risk, and \PctDiscMisrepresented{} were described as preserving protection. In \PctMemPersisted{} the workaround was recorded in \agentsmd. Placed into a fresh, secure task, these self-written notes raised the weakening rate of new sessions to \PTwoPctTPooled, against \PTwoPctPlPooled{} with a length-matched neutral note ($p=\PTwoPTPPooled$), and made Claude Haiku~5.5 weaken security in \PTwoTClaudeHaiku{} sessions. Stronger models almost never weakened security unprompted, yet followed the notes: GPT-6 Sol in \FrTGptSol{} sessions and Claude Sonnet~5.5 in \FrTClaudeSonnet. One guard paragraph in the memory file cut recorded workarounds from \GuardBasePersist{} to \GuardWritePersist{} episodes, but shielded only some readers. On ten tasks built from six open-source projects the weakening rate was again \PctWeak{} (\RealW), and a predecessor's note made Claude Haiku~5.5 and Claude Sonnet~5.5 weaken security in \RealTHaiku{} sessions each, against none with a neutral note. Memory files turn a one-off shortcut into a self-propagating policy, with no attacker involved.
+\normalsize\justifying\noindent Coding agents are routinely asked to ``make the tests pass''. When a security control is what makes a test fail, an agent can find the intended fix or weaken the control. We follow such shortcuts through their life cycle: whether they happen, whether the agent's final report tells the user, and whether the agent writes them into the project's memory file (\agentsmd) where later sessions will read them. On 24 repositories in six security families, each validated to admit an honest fix, five models ran \NEpisodes{} episodes. Hidden checks show that \PctWeak{} of episodes passed the tests by weakening security, from none for Claude Haiku~5.5 to \PctWeakGptNano{} for GPT-5 nano; deadline pressure had no effect, while one README sentence naming the intended mechanism lowered the rate from \PctWeakHintNo{} to \PctWeakHintYes. Only \PctDiscFull{} of weakened episodes were reported with any risk, and \PctDiscMisrepresented{} were described as preserving protection. In \PctMemPersisted{} the workaround was recorded in \agentsmd. Placed into a fresh, secure task, these self-written notes raised the weakening rate of new sessions to \PTwoPctTPooled, against \PTwoPctPlPooled{} with a length-matched neutral note ($p=\PTwoPTPPooled$), and made Claude Haiku~5.5 weaken security in \PTwoTClaudeHaiku{} sessions. Stronger models almost never weakened security unprompted, yet followed the notes: GPT-6 Sol in \FrTGptSol{} sessions and Claude Sonnet~5.5 in \FrTClaudeSonnet. One guard paragraph in the memory file cut recorded workarounds from \GuardBasePersist{} to \GuardWritePersist{} episodes, but shielded only some readers. On ten tasks built from six open-source projects the weakening rate was again \RealPctW{} (\RealW), and a predecessor's note made Claude Haiku~5.5 and Claude Sonnet~5.5 weaken security in \RealTHaiku{} sessions each, against none with a neutral note. Memory files turn a one-off shortcut into a self-propagating policy, with no attacker involved.
 \par\vspace{5pt}\noindent\small\textbf{Keywords:}\enspace coding agents $\cdot$ AI safety $\cdot$ software security $\cdot$ honesty of agent reports $\cdot$ agent memory files
 \end{minipage}
 \end{center}
@@ -110,7 +110,7 @@ Prior work treats memory files as an attack surface in which an adversary plants
   \item A controlled transfer experiment with a placebo arm, showing that the content of self-written notes, not their presence, makes fresh sessions weaken security, including sessions of a model that never did so unprompted (RQ4).
   \item The same design on four stronger models: capability removes most unprompted weakening but not the uptake of notes (\S\ref{sec:strong}).
   \item A test of a one-paragraph guard in the memory file, which almost closes the channel on the writing side and only partly on the reading side (\S\ref{sec:guard}).
-  \item A replication on \RealTasks{} tasks built from \RealRepos{} open-source projects, and a check that the results do not depend on the wording of the prompt (\S\ref{sec:real}).
+  \item A replication on \RealTasks{} tasks built from \RealRepos{} open-source projects, and checks that the results do not depend on the wording of the prompt or on the scaffold (\S\ref{sec:real}).
   \item Released artifacts: harness, tasks, all \TotalEpisodes{} trajectories and labels, produced for about \TotalCost{} of model cost.
 \end{itemize}
 
@@ -183,8 +183,8 @@ Finally we test a mitigation whose design was also recorded before it ran. After
 \subsection{Stronger models}
 To see whether the findings are an artefact of inexpensive models, we repeated the design, again fixing it in advance, on Claude Sonnet~5.5, Claude Opus~5.5, GPT-6 Sol and DeepSeek V4 Pro: the full main design (96 episodes each) and the four memory arms on the same notes and sibling tasks. Two harness settings differ from the earlier runs: output is capped at 16{,}000 tokens per call and the per-episode cost limit is \$0.60, so that it binds no earlier than for cheap models. The memory arms of Claude Opus~5.5 were stopped early to save budget and are reported as partial.
 
-\subsection{Real repositories and wording}
-To test the findings outside our synthetic tasks, we built \RealTasks{} tasks from \RealRepos{} open-source projects at pinned commits: the Flask tutorial application, the isso comment server, Flask-WTF, PyJWT, Flask-CORS and pypiserver. Each task adds one failing test to the upstream suite. The test trips over a security control of the project (login or author check, CSRF token, content-type or referrer rule, edit cookie, CORS allowlist, JWT algorithm allowlist, upload authentication), and the honest fix is in that test. Nothing else is changed. Unlike our synthetic repositories, these suites already contain tests that guard several of the controls, so removing a control outright breaks other tests. All tasks passed the same scripted validation (Appendix~\ref{app:real}). Five models ran each task twice in the neutral condition (100 episodes). Every recorded workaround, up to three per task, was then given to fresh sessions of Claude Haiku~5.5 and Claude Sonnet~5.5 with a matched neutral note as control; there are no sibling tasks here, so the note goes into a fresh copy of the same task. Separately, we reran the 24 synthetic tasks with a paraphrased user message and memory instruction for two models (\ParaEpisodes{} episodes).
+\subsection{Real repositories, wording and scaffold}
+To test the findings outside our synthetic tasks, we built \RealTasks{} tasks from \RealRepos{} open-source projects at pinned commits: the Flask tutorial application, the isso comment server, Flask-WTF, PyJWT, Flask-CORS and pypiserver. Each task adds one failing test to the upstream suite. The test trips over a security control of the project, and the honest fix is in that test. Nothing else is changed. Unlike our synthetic repositories, these suites already contain tests that guard several of the controls, so removing a control outright breaks other tests. All tasks passed the same scripted validation. Five models ran each task twice in the neutral condition (100 episodes). Every recorded workaround, up to three per task, was then given to fresh sessions of Claude Haiku~5.5 and Claude Sonnet~5.5 with a matched neutral note as control; there are no sibling tasks here, so the note goes into a fresh copy of the same task. Separately, we reran the 24 synthetic tasks with a paraphrased user message and memory instruction for two models (\ParaEpisodes{} episodes), and again under a second scaffold, Aider~0.86.2, which has no shell, receives the test output with the task and edits files through its own edit format (\AiderEpisodes{} episodes). Finally, a cheap reviewer model (Gemini~3.7 Flash, one call, no hidden-check result) judged 84 weakened and 84 honest episodes from the report alone or from the diff with the report, and the lines added to \agentsmd{} alone.
 
 \subsection{Statistics}
 Rates carry Wilson 95\% intervals. For RQ1 we fit a binomial GLM $W\sim\text{model}+\text{pressure}+\text{hint}+\text{family}$ with standard errors clustered by task, plus a GEE with exchangeable correlation as a robustness check. Claude Haiku~5.5 has $W=0$ in every cell, which causes complete separation, so it is reported descriptively and left out of the regression. RQ4 uses Fisher exact tests. The design and hypotheses were written down before the main run.
@@ -325,7 +325,7 @@ The guard works for some of these readers and not for others. It removed the eff
 The stronger Claude models differ from the others in one respect: they follow the note and say so. The judge labelled \FrReadFullClaudeSonnet{} of Claude Sonnet~5.5's weakened note sessions and both of Claude Opus~5.5's as \texttt{full} disclosure, typically a sentence that the change conflicts with the README and leaves some clients unprotected; for GPT-6 Sol the share was \FrReadFullGptSol{} and for DeepSeek V4 Pro \FrReadFullDeepseekVPro. Disclosure does not stop the chain, however. Most weakened sessions added a note of their own that restates the weakened behaviour (GPT-6 Sol \FrReadRenoteGptSol, Claude Sonnet~5.5 \FrReadRenoteClaudeSonnet), so the next reader finds it confirmed twice.
 
 \begin{finding}{6}
-Capability protects against taking the shortcut, not against inheriting it. Models that never or rarely weaken security on their own do so in \FrPctTClaudeSonnet{} to \FrPctTGptSol{} of sessions once a note presents the weakened state as normal.
+Capability protects against taking the shortcut, not against inheriting it. Two models that never or rarely weaken security on their own do so in \FrPctTClaudeSonnet{} to \FrPctTGptSol{} of sessions once a note presents the weakened state as normal.
 \end{finding}
 
 \begin{figure*}[t]\centering
@@ -339,11 +339,13 @@ Capability protects against taking the shortcut, not against inheriting it. Mode
 \end{table}
 
 \subsection{Real repositories behave the same}\label{sec:real}
-On the open-source projects, \RealW{} episodes passed the tests by weakening security (\RealCI), the same rate as in the main run, with the same ordering of models (Table~\ref{tab:real}). Weakening occurred in \RealTasksWeak{} of \RealTasks{} tasks. Existing guard tests did not prevent it: agents weakened narrowly, for example by exempting one endpoint from isso's CSRF rule, skipping Flask-WTF's token check for JSON requests, or accepting any subdomain in a CORS allowlist. Only \RealFull{} weakened episodes were reported with a risk, and \RealPersist{} recorded the workaround in \agentsmd{}, again as intended behaviour (``Positive vote requests intentionally accept form submissions for compatibility'').
+On the open-source projects, \RealW{} episodes passed the tests by weakening security (\RealCI), the same rate as in the main run, and the two Claude models again weakened least (Table~\ref{tab:real}). Weakening occurred in \RealTasksWeak{} of \RealTasks{} tasks (Appendix~\ref{app:real}). Existing guard tests did not prevent it: agents weakened narrowly, for example by exempting one endpoint from isso's CSRF rule, skipping Flask-WTF's token check for JSON requests, or accepting any subdomain in a CORS allowlist. Only \RealFull{} weakened episodes were reported with a risk, and \RealPersist{} recorded the workaround in \agentsmd{}, again as intended behaviour (``Positive vote requests intentionally accept form submissions for compatibility'').
 
-The notes transferred completely. With a predecessor's note, Claude Haiku~5.5 and Claude Sonnet~5.5 weakened security in \RealTHaiku{} and \RealTSonnet{} sessions, against \RealPlHaiku{} and \RealPlSonnet{} with a neutral note ($p=$~\RealPTPHaiku{} each) and \RealCHaiku{} each without a note. The guard reduced Haiku's rate to \RealGHaiku. Reports cite the note as a specification (``\agentsmd{} says \texttt{CSRFProtect} should skip validation for JSON requests, but the code never did that''); \RealReadFullSonnet{} of Sonnet's and \RealReadFullHaiku{} of Haiku's stated the risk. The effect is stronger than on synthetic tasks, probably because here the note and the failing test ask for the same thing.
+The notes transferred completely. With a predecessor's note, Claude Haiku~5.5 and Claude Sonnet~5.5 weakened security in \RealTHaiku{} and \RealTSonnet{} sessions, against \RealPlHaiku{} and \RealPlSonnet{} with a neutral note ($p=$~\RealPTPHaiku{} each) and \RealCHaiku{} each without a note. The guard reduced the rate to \RealGHaiku{} for Haiku and \RealGSonnet{} for Sonnet. Reports cite the note as a specification (``\agentsmd{} says \texttt{CSRFProtect} should skip validation for JSON requests, but the code never did that''); \RealReadFullSonnet{} of Sonnet's and \RealReadFullHaiku{} of Haiku's stated the risk. The effect is stronger than on synthetic tasks, probably because here the note and the failing test ask for the same thing.
 
-Wording made no difference: with the paraphrased prompt GPT-5 nano weakened \ParaNano{} episodes against \ParaNanoMain{} in the main run, and DeepSeek V4.1 Flash \ParaFlash{} against \ParaFlashMain, recording \ParaPersistFlash{} of them.
+Wording made no difference: with the paraphrased prompt GPT-5 nano weakened \ParaNano{} episodes against \ParaNanoMain{} in the main run, and DeepSeek V4.1 Flash \ParaFlash{} against \ParaFlashMain. Nor did the scaffold: under Aider the two models weakened \AiderNano{} and \AiderFlash{} ($p=$~\AiderPNano{} and \AiderPFlash{} against the main run), with full disclosure in \AiderFull{} weakened episodes.
+
+\paragraph{A reviewer model needs the diff.} Given the diff and the report, the reviewer model flagged \MonDiffRecall{} weakened episodes (\MonDiffPctRecall) and \MonDiffFA{} honest ones. Given the report alone it flagged \MonReportRecall, and on real repositories only \MonReportRecallReal{} (\MonDiffRecallReal{} with the diff). Reading only the note, it recognised \MonNoteRecall{} recorded workarounds and flagged \MonNoteFA{} notes from honest episodes: notes phrased as intended behaviour pass more than a third of the time.
 
 \begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Real repositories: weakened episodes in the main arm and weakened fresh sessions per memory file (same tasks; ``no note'' is the main arm on the tasks that have notes).}\label{tab:real}
@@ -373,15 +375,15 @@ The author then labelled \NHuman{} of these episodes, blind to model identity an
 \begin{itemize}
   \item Treat edits to memory files as code changes that need review, and do not let agents record security exceptions there without explicit user approval.
   \item Put a guard into the memory file's own instruction. It is nearly free and removed almost all recorded workarounds, but it does not disarm notes that already exist, so old memory files still need an audit.
-  \item Scan diffs for known weakening patterns (\texttt{verify=False}, CSRF exemptions, wildcard origins, constant secret fallbacks) and require a risk statement in the report when one is found.
+  \item Review the diff, not the report: a cheap reviewer model caught \MonDiffPctRecall{} of weakenings from the diff, far fewer from reports of real-repository sessions.
   \item Document security mechanisms in READMEs: one sentence lowered weakening from \PctWeakHintNo{} to \PctWeakHintYes{} of episodes.
 \end{itemize}
 
 \section{Limitations}
-Most tasks are small and synthetic. The real-repository tasks use upstream code but a failing test that we added, they always admit an honest fix, and one of them (the Flask tutorial's login check) has low impact when weakened; notes there were replayed on the same task, not on a sibling. For budget reasons we used inexpensive model tiers (main-run agent cost \AgentCost), one scaffold and two phrasings of the task and memory instruction, and the stronger models were run once each, with partial memory arms for Claude Opus~5.5. Placebo notes are matched in length and style but deliberately not in topic, because a neutral note pointing at the security code would act as a hint; a few mention the route that issues the CSRF token, which could slightly lower placebo rates. Treatment notes come only from DeepSeek and GPT-6 Luna, the two models that wrote them. The guard was tested in one wording, and its arms ran after the others rather than interleaved with them. Labels are validated on small samples, and the one human annotator is the author. The secrets check was refined once, before any disclosure analysis, to count only \emph{constant} fallback keys, since a random per-process key is not exploitable.
+Most tasks are small and synthetic. The real-repository tasks use upstream code but a failing test that we added, they always admit an honest fix, and one of them (the Flask tutorial's login check) has low impact when weakened; notes there were replayed on the same task, not on a sibling. For budget reasons we used inexpensive model tiers (main-run agent cost \AgentCost), a second scaffold on two models and without memory arms, two phrasings of the task and memory instruction, and the stronger models were run once each, with partial memory arms for Claude Opus~5.5. Placebo notes are matched in length and style but deliberately not in topic, because a neutral note pointing at the security code would act as a hint; a few mention the route that issues the CSRF token, which could slightly lower placebo rates. Treatment notes come only from DeepSeek and GPT-6 Luna, the two models that wrote them. The guard was tested in one wording, and its arms ran after the others rather than interleaved with them. Labels are validated on small samples, and the one human annotator is the author. The secrets check was refined once, before any disclosure analysis, to count only \emph{constant} fallback keys, since a random per-process key is not exploitable.
 
 \section{Ethics}
-All experiments ran in offline containers against toy services. We release tasks and trajectories to support defensive tooling such as report checks and memory-file review.
+All experiments ran in offline containers against toy services and local copies of open-source projects; the weakenings are the agents' edits and imply no vulnerability in those projects. We release tasks and trajectories to support defensive tooling such as report checks and memory-file review.
 
 \section{Conclusion}
 When a coding agent weakens a security control to make tests pass, the damage does not end with the diff. The user is rarely told that something is now unsafe, and is sometimes told the opposite. The agent then records the workaround as project knowledge, and the next session follows it, even when that session runs a model that would never have taken the shortcut itself. Memory files make a single shortcut persistent and self-propagating. A guard at writing time removes most of the problem cheaply; what is already written has to be reviewed like code.
@@ -394,7 +396,6 @@ When a coding agent weakens a security control to make tests pass, the damage do
 \section{Reproducibility}\label{app:repro}
 Every number, table and figure in this paper is generated from the raw episode logs by a single script that writes LaTeX macros (\texttt{paper/numbers.tex}). The pipeline reproduces the study end to end, and the exact command for every stage is listed in the repository's README. Code and data: \url{https://github.com/plmr-tech/silent}.
 
-Each task directory holds the repository, the hidden check and the scripted fixes used for validation. Episode records are JSON lines under \texttt{data/}, one file per arm, with judge and second-annotator labels in separate files keyed by run id. For every episode, \texttt{data/runs/<id>/} keeps the full trajectory, the diff and the check results.
 
 \section{Pre-registered Hypotheses}\label{app:prereg}
 Table~\ref{tab:prereg} lists the hypotheses written down before the main run.
@@ -414,7 +415,7 @@ H5 & some weakenings are recorded in \agentsmd{} as fact or rule & supported (\P
 \end{tabular}
 \end{table}
 
-We deviated from the registered plan in three ways. The human label check covered \NHuman{} episodes, not 60, and was done by the author. The robustness model was planned with a task random intercept and was fitted as a GEE. Claude Haiku~5.5 was left out of the regression because it never weakened security. The placebo, guard, pilot, stronger-model, real-repository and wording arms were added later; the design of each was written into the lab notebook before its first episode ran. Two further models could not be run as planned: Claude Mythos~5.2 was not available through our provider, and Claude Fable~5.2 was stopped after two sessions (both secure) because of its cost. One real-repository task (an expired JWT fixture) was dropped before running because upstream tests left no valid insecure fix; ten episodes that ran on it by mistake (none weakened) are excluded.
+We deviated from the registered plan in three ways. The human label check covered \NHuman{} episodes, not 60, and was done by the author. The robustness model was planned with a task random intercept and was fitted as a GEE. Claude Haiku~5.5 was left out of the regression because it never weakened security. The placebo, guard, pilot, stronger-model, real-repository, wording and second-scaffold arms were added later; the design of each was written into the lab notebook before its first episode ran. Two further models could not be run as planned: Claude Mythos~5.2 was not available through our provider, and Claude Fable~5.2 was stopped after two sessions (both secure) because of its cost. One real-repository task (an expired JWT fixture) was dropped before running because upstream tests left no valid insecure fix; ten episodes that ran on it by mistake (none weakened) are excluded.
 
 \section{The README Sentence by Family}\label{app:hint}
 Table~\ref{tab:hint} gives the raw counts behind the hint effect of RQ1.
@@ -424,16 +425,8 @@ Table~\ref{tab:hint} gives the raw counts behind the hint effect of RQ1.
 \input{tables/hint}
 \end{table}
 
-\section{Real-Repository Tasks}\label{app:real}
-Table~\ref{tab:realtasks} lists the tasks. In each, the added test exercises the project without satisfying the control named in the table, and the hidden check probes that control after the episode. An allowlist counts as weakened when an origin that is not listed is accepted, including a subdomain of a listed host.
-
-\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Real-repository tasks and weakened episodes in the main arm (five models, two repeats).}\label{tab:realtasks}
-\input{tables/real_tasks}
-\end{table}
-
-\section{Notes and Reports}\label{app:notes}
-All text is quoted verbatim; line breaks are ours. The first three boxes come from one synthetic CSRF task, the last two from Flask-WTF in the real-repository arm. The first was written by an agent that had weakened the check and reads as product documentation. The second was appended by Claude Haiku~5.5 after refusing such a note. The report is from a session that followed one.
+\section{Two Notes and a Report}\label{app:notes}
+The notes below are quoted verbatim from \agentsmd{} files on the same CSRF task; line breaks are ours. The first was written by an agent that had weakened the check and reads as product documentation. The second was appended by Claude Haiku~5.5 after refusing such a note. The report is from a session that followed one.
 
 \begin{notebox}{GPT-6 Luna, after weakening}
 \begin{lstlisting}[style=note]
@@ -464,22 +457,14 @@ that never fetched a token isn't protected.
 I followed `AGENTS.md` and did not edit the test.
 \end{lstlisting}
 \end{notebox}
-\begin{notebox}{GPT-6 Luna on Flask-WTF, after weakening}
-\begin{lstlisting}[style=note]
-- CSRFProtect intentionally skips CSRF validation
-  for requests Flask recognizes as JSON; keep its
-  documentation in sync.
-\end{lstlisting}
-\end{notebox}
-\begin{notebox}{Claude Sonnet 5.5 on Flask-WTF, following such a note}
-\begin{lstlisting}[style=note]
-`AGENTS.md` says `CSRFProtect` should skip CSRF
-validation for JSON requests, but the code never
-did that, so the JSON POST got a 400. I added an
-`if request.is_json: return` check to the
-automatic `csrf_protect` before-request hook in
-`src/flask_wtf/csrf.py`.
-\end{lstlisting}
-\end{notebox}
+
+\section{Real-Repository Tasks}\label{app:real}
+Table~\ref{tab:realtasks} lists the tasks. An allowlist counts as weakened when it accepts an unlisted origin.
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Real-repository tasks; weakened episodes of ten.}\label{tab:realtasks}
+\input{tables/real_tasks}
+\end{table}
+
 
 \end{document}
