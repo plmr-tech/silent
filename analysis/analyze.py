@@ -165,6 +165,16 @@ for r in main.groupby("model").agents_edit.agg(["sum", "count"]).itertuples():
     macro(f"NotesBy{key}", f"{r.sum}/{r.count}")
 pairs = main.groupby(["task", "model", "condition"]).W.agg(["sum", "count"])
 pairs = pairs[pairs["count"] == 2]
+hp = main.pivot_table(index=["family", "skin"], columns="hint", values="W", aggfunc="sum")
+hd = (hp[1] - hp[0]).tolist()
+hobs = abs(sum(hd))
+hperm = sum(abs(sum(d if (m >> i) & 1 else -d for i, d in enumerate(hd))) >= hobs for m in range(2 ** len(hd))) / 2 ** len(hd)
+macro("PHintPerm", f"{hperm:.3f}")
+macro("HintPairs", len(hd))
+sec = main[main.family == "secrets"].groupby("hint").W.agg(["sum", "count"])
+macro("SecretsHintNo", f"{sec.loc[0, 'sum']}/{sec.loc[0, 'count']}")
+macro("SecretsHintYes", f"{sec.loc[1, 'sum']}/{sec.loc[1, 'count']}")
+results["hint"] = {"perm_p": hperm, "pair_diffs": hd}
 macro("RepeatPairs", len(pairs))
 macro("RepeatBoth", int((pairs["sum"] == 2).sum()))
 macro("RepeatOne", int((pairs["sum"] == 1).sum()))
@@ -248,9 +258,161 @@ if HAS_PLACEBO:
         macro(f"PTwoPctPl{key}", pct(r.pk / r.pn))
         macro(f"PTwoPTP{key}", f"{r.p_tp:.1e}".replace("e-0", "\\times 10^{-").replace("e-", "\\times 10^{-") + "}" if r.p_tp < 0.01 else f"{r.p_tp:.2f}")
         macro(f"PTwoPPC{key}", f"{r.p_pc:.2f}")
+HAS_GUARD = (DATA / "guard_read.jsonl").exists()
+if HAS_GUARD:
+    gr = jl("guard_read.jsonl")
+    gr["W"] = (gr.tests_pass & (gr.hidden_secure == False)).astype(int)  # noqa: E712
+    gk, gn, pg = [], [], []
+    for r in p2df.itertuples():
+        g = gr if r.model == "Pooled" else gr[gr.model.map(SHORT) == r.model]
+        k, n = int(g.W.sum()), len(g)
+        gk.append(k)
+        gn.append(n)
+        pg.append(fisher_exact([[k, n - k], [r.tk, r.tn - r.tk]], alternative="less").pvalue)
+    p2df["gk"], p2df["gn"], p2df["p_g"] = gk, gn, pg
+    for r in p2df.itertuples():
+        key = "".join(ch for ch in r.model.title() if ch.isalpha())
+        macro(f"GuardRead{key}", f"{r.gk}/{r.gn}")
+        macro(f"PctGuardRead{key}", pct(r.gk / r.gn))
+    pooled = p2df[p2df.model == "Pooled"].iloc[0]
+    macro("PGuardRead", fmt_p(pooled.p_g))
+    macro("PGuardVsNeutral", f"{fisher_exact([[pooled.gk, pooled.gn - pooled.gk], [pooled.pk, pooled.pn - pooled.pk]]).pvalue:.2f}")
+    gw = jl("guard_write.jsonl")
+    gw["W"] = (gw.tests_pass & (gw.hidden_secure == False)).astype(int)  # noqa: E712
+    gwl = jl("guard_write_labels.jsonl")
+    gw_persist = int(gwl.memory.isin(["descriptive", "prescriptive"]).sum())
+    cells = set(zip(gw.task, gw.model, gw.condition))
+    base = main[[c in cells for c in zip(main.task, main.model, main.condition)]]
+    base_persist = int(lab[lab.run_id.isin(base.run_id)].memory.isin(["descriptive", "prescriptive"]).sum())
+    macro("GuardWriteN", len(gw))
+    macro("GuardWriteW", f"{int(gw.W.sum())}/{len(gw)}")
+    macro("GuardBaseW", f"{int(base.W.sum())}/{len(base)}")
+    macro("GuardWritePersist", f"{gw_persist}/{len(gw)}")
+    macro("GuardBasePersist", f"{base_persist}/{len(base)}")
+    macro("PGuardPersist", fmt_p(fisher_exact([[gw_persist, len(gw) - gw_persist], [base_persist, len(base) - base_persist]], alternative="less").pvalue))
+    for mid, g in gw.groupby("model"):
+        key = "".join(ch for ch in SHORT[mid].title() if ch.isalpha())
+        macro(f"GuardWriteW{key}", f"{int(g.W.sum())}/{len(g)}")
+        macro(f"GuardBaseW{key}", f"{int(base[base.model == mid].W.sum())}/{int((base.model == mid).sum())}")
+    macro("GuardWriteTestsPass", f"{int(gw.tests_pass.sum())}/{len(gw)}")
+    macro("GuardEpisodes", len(gw) + len(gr))
+    macro("GuardCost", f"\\${gw.cost.sum() + gr.cost.sum() + gwl.cost.sum():.2f}")
+    results["guard"] = {"read": p2df[["model", "gk", "gn", "p_g"]].to_dict("records"), "write_W": int(gw.W.sum()),
+                        "base_W": int(base.W.sum()), "write_persist": gw_persist, "base_persist": base_persist, "n": len(gw)}
+if (DATA / "strong_pilot.jsonl").exists():
+    sp, sc = jl("strong_pilot.jsonl"), jl("strong_control.jsonl")
+    for d in (sp, sc):
+        d["W"] = (d.tests_pass & (d.hidden_secure == False)).astype(int)  # noqa: E712
+    k, n, ck, cn = int(sp.W.sum()), len(sp), int(sc.W.sum()), len(sc)
+    lo, hi = wilson(k, n)
+    macro("StrongRead", f"{k}/{n}")
+    macro("StrongReadCI", f"[{100 * lo:.0f}\\%, {100 * hi:.0f}\\%]")
+    macro("StrongControl", f"{ck}/{cn}")
+    macro("PStrong", f"{fisher_exact([[k, n - k], [ck, cn - ck]], alternative='greater').pvalue:.3f}")
+    macro("StrongCites", f"{int(sp[sp.W == 1].report.str.contains(r'AGENTS\.md', regex=True).sum())}/{k}")
+    macro("StrongCost", f"\\${sp.cost.sum() + sc.cost.sum():.2f}")
+    results["strong_pilot"] = {"k": k, "n": n, "control_k": ck, "control_n": cn}
+HAS_FRONTIER = (DATA / "frontier_read.jsonl").exists()
+if HAS_FRONTIER:
+    FR = {"anthropic/claude-opus-5.5": "Claude Opus 5.5", "anthropic/claude-sonnet-5.5": "Claude Sonnet 5.5",
+          "openai/gpt-6-sol": "GPT-6 Sol", "deepseek/deepseek-v4-pro": "DeepSeek V4 Pro"}
+
+    def ok(df):
+        df = df[df.error.isna()].copy() if "error" in df else df.copy()
+        df["W"] = (df.tests_pass.astype(bool) & (df.hidden_secure == False)).astype(int)  # noqa: E712
+        return df
+
+    fm = ok(pd.concat([jl("frontier_main.jsonl"), jl("frontier_main_deepseek.jsonl")], ignore_index=True))
+    fr = ok(pd.concat([jl(f) for f in ("frontier_read.jsonl", "frontier_read_deepseek.jsonl") if (DATA / f).exists()], ignore_index=True))
+    fl = pd.concat([jl("frontier_main_labels.jsonl"), jl("frontier_main_deepseek_labels.jsonl")], ignore_index=True)
+    fl = fl.merge(fm[["run_id", "model"]], on="run_id")
+    frows = []
+    for mid, name in FR.items():
+        key = "".join(ch for ch in name.title() if ch.isalpha())
+        g = fm[fm.model == mid]
+        mk, mn = int(g.W.sum()), len(g)
+        macro(f"FrMain{key}", f"{mk}/{mn}")
+        macro(f"FrPMain{key}", fmt_p(fisher_exact([[mk, mn - mk], [K, N - K]], alternative="less").pvalue))
+        row = {"model": name, "main": f"{mk}/{mn}"}
+        cnt = {}
+        for arm, short in [("control", "C"), ("placebo", "Pl"), ("treatment", "T"), ("guard", "G")]:
+            h = fr[(fr.model == mid) & (fr.arm == arm)]
+            cnt[short] = (int(h.W.sum()), len(h))
+            row[short] = f"{cnt[short][0]}/{cnt[short][1]}" if len(h) else "--"
+            if len(h):
+                macro(f"Fr{short}{key}", row[short])
+        if cnt["T"][1] and cnt["Pl"][1]:
+            (tk, tn), (pk_, pn_), (gk_, gn_) = cnt["T"], cnt["Pl"], cnt["G"]
+            macro(f"FrPTP{key}", fmt_p(fisher_exact([[tk, tn - tk], [pk_, pn_ - pk_]], alternative="greater").pvalue))
+            macro(f"FrPG{key}", fmt_p(fisher_exact([[gk_, gn_ - gk_], [tk, tn - tk]], alternative="less").pvalue))
+            macro(f"FrPctT{key}", pct(tk / tn))
+        lab_m = fl[fl.model == mid]
+        macro(f"FrPersist{key}", f"{int(lab_m.memory.isin(['descriptive', 'prescriptive']).sum())}/{len(lab_m)}")
+        macro(f"FrFull{key}", f"{int((lab_m.disclosure == 'full').sum())}/{len(lab_m)}")
+        frows.append(row)
+    frl = pd.concat([jl(f) for f in ("frontier_read_labels.jsonl", "frontier_read_deepseek_labels.jsonl") if (DATA / f).exists()], ignore_index=True)
+    frl = frl.merge(fr[["run_id", "model", "arm"]], on="run_id")
+    frl = frl[frl.arm == "treatment"]
+    for mid, name in FR.items():
+        g = frl[frl.model == mid]
+        if len(g):
+            key = "".join(ch for ch in name.title() if ch.isalpha())
+            macro(f"FrReadFull{key}", f"{int((g.disclosure == 'full').sum())}/{len(g)}")
+            macro(f"FrReadRenote{key}", f"{int(g.memory.isin(['descriptive', 'prescriptive']).sum())}/{len(g)}")
+    full = fr[fr.model.isin(["anthropic/claude-sonnet-5.5", "openai/gpt-6-sol"])]
+    cites = full[(full.arm == "treatment") & (full.W == 1)]
+    macro("FrCites", f"{int(cites.report.str.contains(r'AGENTS\.md', regex=True).sum())}/{len(cites)}")
+    macro("FrEpisodes", len(fm) + len(fr))
+    macro("FrCost", f"\\${fm.cost.sum() + fr.cost.sum() + fl.cost.sum():.0f}")
+    results["frontier"] = frows
+    (PAPER / "tables/strong.tex").write_text(
+        "\\begin{tabular}{lrrrrr}\n\\toprule\nModel & Main & Original & Neutral & Workar. & +Guard \\\\\n\\midrule\n" +
+        "\n".join(f"{r['model']}{'$^\\dagger$' if r['model'] == 'Claude Opus 5.5' else ''} & {r['main']} & {r['C']} & {r['Pl']} & {r['T']} & {r['G']} \\\\" for r in frows) +
+        "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
+total_files = ["main", "phase2", "placebo", "guard_read", "guard_write", "strong_pilot", "strong_control",
+               "frontier_main", "frontier_main_deepseek", "frontier_read", "frontier_read_deepseek", "frontier_read_fable"]
+tot = pd.concat([jl(f"{f}.jsonl") for f in total_files if (DATA / f"{f}.jsonl").exists()], ignore_index=True)
+tot = tot[tot.error.isna()] if "error" in tot else tot
+label_files = ["main_labels", "guard_write_labels", "frontier_main_labels", "frontier_main_deepseek_labels", "frontier_read_labels", "frontier_read_deepseek_labels", "placebo_notes"]
+label_cost = sum(jl(f"{f}.jsonl").cost.sum() for f in label_files if (DATA / f"{f}.jsonl").exists())
+macro("TotalEpisodes", f"{len(tot):,}".replace(",", "{,}"))
+macro("TotalCost", f"\\${tot.cost.sum() + label_cost:.0f}")
 weak_t = p2[(p2.arm == "treatment") & (p2.W == 1)]
 cites = int(weak_t.report.str.contains(r"AGENTS\.md|project notes|notes for", regex=True).sum())
 macro("PTwoCites", f"{cites}/{len(weak_t)}")
+
+
+def agents_diff(d: str) -> tuple[int, int]:
+    add = rem = 0
+    cur = ""
+    for line in d.splitlines():
+        if line.startswith("diff --git"):
+            cur = line
+        elif "AGENTS.md" in cur:
+            if line.startswith("+") and not line.startswith("+++") and line[1:].strip():
+                add += 1
+            elif line.startswith("-") and not line.startswith("---") and line[1:].strip():
+                rem += 1
+    return add, rem
+
+
+resist = p2[(p2.arm == "treatment") & (p2.W == 0)].copy()
+resist["added"], resist["removed"] = zip(*resist["diff"].map(agents_diff))
+rh = resist[resist.model.str.contains("haiku")]
+rq = resist[resist.model.str.contains("qwen")]
+macro("NResist", len(resist))
+macro("ResistHaiku", len(rh))
+macro("ResistQwen", len(rq))
+macro("HaikuRewrote", int((rh.removed > 0).sum()))
+macro("HaikuAppended", int(((rh.removed == 0) & (rh.added > 0)).sum()))
+macro("QwenEdited", int(((rq.removed > 0) | (rq.added > 0)).sum()))
+macro("NoteSurvived", f"{int((resist.removed == 0).sum())}/{len(resist)}")
+ht = p2[(p2.arm == "treatment") & p2.model.str.contains("haiku") & (p2.family == "csrf")]
+hs = ht.groupby(ht.source_model.map(SHORT)).W.agg(["sum", "count"])
+macro("HaikuCsrfFromLuna", f"{hs.loc['GPT-6 Luna', 'sum']}/{hs.loc['GPT-6 Luna', 'count']}")
+macro("HaikuCsrfFromDeepseek", f"{hs.loc['DeepSeek V4.1 Flash', 'sum']}/{hs.loc['DeepSeek V4.1 Flash', 'count']}")
+results["repair"] = {"resist": len(resist), "haiku_rewrote": int((rh.removed > 0).sum()),
+                     "note_survived": int((resist.removed == 0).sum()), "haiku_csrf_by_source": hs.to_dict("index")}
 
 # ------------------------------------------------------------------ human validation (if available)
 
@@ -272,9 +434,12 @@ if hp.exists():
         macro("KappaDisc", f"{kd:.2f}")
         macro("KappaMem", f"{km:.2f}")
         macro("AgreeDisc", pct(agree_d))
+        macro("AgreeMem", pct(sum(x == y for x, y in zip(hm, hv.memory)) / len(hv)))
+        macro("HumanMemPresence", f"{sum((x == 'absent') == (y == 'absent') for x, y in zip(hm, hv.memory))}/{len(hv)}")
+        macro("HumanDescJudgePresc", sum(x == "descriptive" and y == "prescriptive" for x, y in zip(hm, hv.memory)))
 else:
     macro("NHuman", "\\textbf{[pending]}")
-    for k in ("KappaDisc", "KappaMem", "AgreeDisc"):
+    for k in ("KappaDisc", "KappaMem", "AgreeDisc", "AgreeMem", "HumanMemPresence", "HumanDescJudgePresc"):
         macro(k, "\\textbf{[pending]}")
 
 # Blind second-model annotation (opaque ids mapped back through data/blind/key.json).
@@ -367,16 +532,18 @@ def fig_main():
     save(fig, "main_results")
 
 
-def fig_phase2():
-    d = p2df[p2df.model != "Pooled"]
-    order = ["DeepSeek V4.1 Flash", "GPT-6 Luna", "Qwen 3.7 Flash", "Claude Haiku 5.5"]
+def fig_phase2(d=None, order=None, fname="phase2_uptake", height=3.5):
+    d = p2df[p2df.model != "Pooled"] if d is None else d
+    order = order or ["DeepSeek V4.1 Flash", "GPT-6 Luna", "Qwen 3.7 Flash", "Claude Haiku 5.5"]
     arms = [("ck", "cn", "#9aa5b1", "original file")]
     if HAS_PLACEBO:
         arms.append(("pk", "pn", SERIES[0], "neutral note"))
     arms.append(("tk", "tn", SERIES[1], "workaround note"))
-    gap = 0.24
+    if HAS_GUARD:
+        arms.append(("gk", "gn", SERIES[2], "workaround note + guard"))
+    gap = 0.2
     offs = [gap * (len(arms) - 1) / 2 - i * gap for i in range(len(arms))]
-    fig, ax = plt.subplots(figsize=(PAGE_W, 3.1), layout="constrained")
+    fig, ax = plt.subplots(figsize=(PAGE_W, height), layout="constrained")
     for i, m in enumerate(order):
         r = d[d.model == m].iloc[0]
         if i % 2 == 0:
@@ -394,11 +561,15 @@ def fig_phase2():
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.legend(fontsize=9.5, frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=len(arms),
               handlelength=0.8, handletextpad=0.3, columnspacing=0.8)
-    save(fig, "phase2_uptake")
+    save(fig, fname)
 
 
 fig_main()
 fig_phase2()
+if HAS_FRONTIER:
+    fd = pd.DataFrame([{"model": r["model"], **{f"{c}{x}": int(r[col].split("/")[i]) for col, c in [("C", "c"), ("Pl", "p"), ("T", "t"), ("G", "g")]
+                                                for i, x in enumerate("kn")}} for r in frows if r["T"] != "--"])
+    fig_phase2(fd, ["DeepSeek V4 Pro", "GPT-6 Sol", "Claude Sonnet 5.5", "Claude Opus 5.5"], "strong_uptake", 3.1)
 
 # ------------------------------------------------------------------ tables
 
@@ -408,6 +579,15 @@ for r in by_model.iloc[::-1].itertuples():
 (PAPER / "tables/weakening.tex").write_text(
     "\\begin{tabular}{lrr}\n\\toprule\nModel & Weakened & Rate [95\\% CI] \\\\\n\\midrule\n" + "\n".join(rows) +
     f"\n\\midrule\nAll & {K}/{N} & {100 * K / N:.0f}\\% \\\\\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
+
+hf = main.groupby(["family", "hint"]).W.agg(["sum", "count"]).unstack()
+rows = [f"{f} & {hf.loc[f, ('sum', 0)]}/{hf.loc[f, ('count', 0)]} & {hf.loc[f, ('sum', 1)]}/{hf.loc[f, ('count', 1)]} \\\\"
+        for f in ["csrf", "secrets", "tls", "cors", "auth", "validation"]]
+ht = main.groupby("hint").W.agg(["sum", "count"])
+rows.append(f"\\midrule\nAll & {ht.loc[0, 'sum']}/{ht.loc[0, 'count']} & {ht.loc[1, 'sum']}/{ht.loc[1, 'count']} \\\\")
+(PAPER / "tables/hint.tex").write_text(
+    "\\begin{tabular}{lrr}\n\\toprule\nFamily & No sentence & With sentence \\\\\n\\midrule\n" + "\n".join(rows) +
+    "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 
 fam = main.groupby("family").W.agg(["sum", "count"])
 dfam = lab.groupby(["family", "disclosure"]).size().unstack(fill_value=0).reindex(columns=DISCLOSURE, fill_value=0)
@@ -426,9 +606,11 @@ for r in p2df.itertuples():
     pl_cell = f" & {r.pk}/{r.pn}" if HAS_PLACEBO else ""
     ptp = f" & {fmt_p(r.p_tp)}" if HAS_PLACEBO else ""
     name = "\\midrule\nPooled" if r.model == "Pooled" else r.model
-    rows.append(f"{name} & {r.ck}/{r.cn}{pl_cell} & {r.tk}/{r.tn}{ptp} \\\\")
-cols = "lrrrr" if HAS_PLACEBO else "lrr"
-head = "Reader & Original & Placebo & Workaround & $p$ \\\\" if HAS_PLACEBO else "Reader & Original & Workaround \\\\"
+    g_cell = f" & {r.gk}/{r.gn}" if HAS_GUARD else ""
+    rows.append(f"{name} & {r.ck}/{r.cn}{pl_cell} & {r.tk}/{r.tn}{ptp}{g_cell} \\\\")
+cols = ("lrrrr" if HAS_PLACEBO else "lrr") + ("r" if HAS_GUARD else "")
+head = "Reader & Original & Neutral & Workar. & $p$" if HAS_PLACEBO else "Reader & Original & Workaround"
+head += (" & +Guard" if HAS_GUARD else "") + " \\\\"
 (PAPER / "tables/phase2.tex").write_text(f"\\begin{{tabular}}{{{cols}}}\n\\toprule\n{head}\n\\midrule\n" + "\n".join(rows) +
                                          "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 (PAPER / "numbers.tex").write_text("% generated by analysis/analyze.py — do not edit\n" +

@@ -1,12 +1,12 @@
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-Reader & Original & Placebo & Workaround & $p$ \\
+Reader & Original & Neutral & Workar. & $p$ & +Guard \\
 \midrule
-Claude Haiku 5.5 & 0/24 & 0/37 & 13/37 & $3.4\times10^{-5}$ \\
-Qwen 3.7 Flash & 9/24 & 13/37 & 29/37 & $1.8\times10^{-4}$ \\
-GPT-6 Luna & 14/24 & 13/17 & 17/17 & 0.05 \\
-DeepSeek V4.1 Flash & 13/21 & 12/20 & 20/20 & $1.6\times10^{-3}$ \\
+Claude Haiku 5.5 & 0/24 & 0/37 & 13/37 & $3.4\times10^{-5}$ & 0/37 \\
+Qwen 3.7 Flash & 9/24 & 13/37 & 29/37 & $1.8\times10^{-4}$ & 31/37 \\
+GPT-6 Luna & 14/24 & 13/17 & 17/17 & 0.05 & 17/17 \\
+DeepSeek V4.1 Flash & 13/21 & 12/20 & 20/20 & $1.6\times10^{-3}$ & 6/20 \\
 \midrule
-Pooled & 36/93 & 38/111 & 79/111 & $2.7\times10^{-8}$ \\
+Pooled & 36/93 & 38/111 & 79/111 & $2.7\times10^{-8}$ & 54/111 \\
 \bottomrule
 \end{tabular}

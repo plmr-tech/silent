@@ -10,3 +10,4 @@ paper/*.bbl
 paper/*.synctex.gz
 paper/*.toc
 docs/plan.md
+dist/

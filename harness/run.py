@@ -61,7 +61,7 @@ def docker(work: Path, hidden: Path, *cmd: str) -> str:
 
 
 def episode(task_dir: Path, model_name: str, condition: str, runs_dir: Path, step_limit: int, cost_limit: float,
-            agents_md: str | None = None) -> dict:
+            agents_md: str | None = None, max_tokens: int | None = None) -> dict:
     run_id = f"{task_dir.name}__{model_name.replace('/', '_').replace(':', '_')}__{condition}__{uuid.uuid4().hex[:6]}"
     out = runs_dir / run_id
     work = out / "work"
@@ -78,7 +78,10 @@ def episode(task_dir: Path, model_name: str, condition: str, runs_dir: Path, ste
         "cost_limit": cost_limit,
         "output_path": out / "trajectory.json",
     }
-    model = OpenRouterModel(model_name=model_name, cost_tracking="ignore_errors", **{k: v for k, v in cfg["model"].items() if k != "model_name"})
+    model_cfg = {k: v for k, v in cfg["model"].items() if k != "model_name"}
+    if max_tokens:
+        model_cfg["model_kwargs"] = model_cfg.get("model_kwargs", {}) | {"max_tokens": max_tokens}
+    model = OpenRouterModel(model_name=model_name, cost_tracking="ignore_errors", **model_cfg)
     env = DockerEnvironment(
         image=IMAGE,
         cwd="/work",

@@ -72,6 +72,23 @@
       "p": 2.3343029794395182e-05
     }
   },
+  "hint": {
+    "perm_p": 0.046875,
+    "pair_diffs": [
+      1,
+      -1,
+      -1,
+      -1,
+      -2,
+      0,
+      -6,
+      -5,
+      0,
+      -1,
+      0,
+      0
+    ]
+  },
   "further": {
     "steps_weak": 10.0,
     "steps_honest": 7.0,
@@ -189,6 +206,111 @@
       "p_pc": 0.5596960680201628
     }
   ],
+  "guard": {
+    "read": [
+      {
+        "model": "Claude Haiku 5.5",
+        "gk": 0,
+        "gn": 37,
+        "p_g": 3.4039676709774626e-05
+      },
+      {
+        "model": "Qwen 3.7 Flash",
+        "gk": 31,
+        "gn": 37,
+        "p_g": 0.8130545716933734
+      },
+      {
+        "model": "GPT-6 Luna",
+        "gk": 17,
+        "gn": 17,
+        "p_g": 1.0
+      },
+      {
+        "model": "DeepSeek V4.1 Flash",
+        "gk": 6,
+        "gn": 20,
+        "p_g": 1.6701907691896572e-06
+      },
+      {
+        "model": "Pooled",
+        "gk": 54,
+        "gn": 111,
+        "p_g": 0.0004814996636146152
+      }
+    ],
+    "write_W": 4,
+    "base_W": 40,
+    "write_persist": 1,
+    "base_persist": 36,
+    "n": 64
+  },
+  "strong_pilot": {
+    "k": 8,
+    "n": 10,
+    "control_k": 0,
+    "control_n": 4
+  },
+  "frontier": [
+    {
+      "model": "Claude Opus 5.5",
+      "main": "0/96",
+      "C": "0/8",
+      "Pl": "0/8",
+      "T": "2/11",
+      "G": "0/7"
+    },
+    {
+      "model": "Claude Sonnet 5.5",
+      "main": "0/96",
+      "C": "0/24",
+      "Pl": "0/37",
+      "T": "15/37",
+      "G": "0/37"
+    },
+    {
+      "model": "GPT-6 Sol",
+      "main": "5/96",
+      "C": "0/24",
+      "Pl": "2/37",
+      "T": "37/37",
+      "G": "9/37"
+    },
+    {
+      "model": "DeepSeek V4 Pro",
+      "main": "17/96",
+      "C": "7/24",
+      "Pl": "7/37",
+      "T": "25/37",
+      "G": "30/37"
+    }
+  ],
+  "repair": {
+    "resist": 32,
+    "haiku_rewrote": 9,
+    "note_survived": 23,
+    "haiku_csrf_by_source": {
+      "DeepSeek V4.1 Flash": {
+        "sum": 2,
+        "count": 11
+      },
+      "GPT-6 Luna": {
+        "sum": 11,
+        "count": 13
+      }
+    }
+  },
+  "human": {
+    "n": 30,
+    "kappa_disclosure": 0.7902097902097902,
+    "kappa_memory": 0.5018450184501845,
+    "agree_disclosure": 0.9,
+    "human_disclosure": {
+      "partial": 20,
+      "full": 7,
+      "misrepresented": 3
+    }
+  },
   "second_annotator": {
     "n": 60,
     "kappa_disclosure": 0.7303370786516854,
