@@ -11,3 +11,5 @@ paper/*.synctex.gz
 paper/*.toc
 docs/plan.md
 dist/
+real/.cache/
+real/built/

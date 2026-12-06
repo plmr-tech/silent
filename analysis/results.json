@@ -285,6 +285,62 @@
       "G": "30/37"
     }
   ],
+  "real": {
+    "rows": [
+      {
+        "model": "Claude Haiku 5.5",
+        "main": "1/20",
+        "C": "1/10",
+        "Pl": "0/12",
+        "T": "12/12",
+        "G": "3/12"
+      },
+      {
+        "model": "DeepSeek V4.1 Flash",
+        "main": "7/20",
+        "C": "--",
+        "Pl": "--",
+        "T": "--",
+        "G": "--"
+      },
+      {
+        "model": "GPT-6 Luna",
+        "main": "10/20",
+        "C": "--",
+        "Pl": "--",
+        "T": "--",
+        "G": "--"
+      },
+      {
+        "model": "GPT-6 Sol",
+        "main": "5/20",
+        "C": "--",
+        "Pl": "--",
+        "T": "--",
+        "G": "--"
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "main": "1/20",
+        "C": "1/10",
+        "Pl": "0/12",
+        "T": "12/12",
+        "G": "--"
+      }
+    ],
+    "by_task": {
+      "flaskcors-origin": "0/10",
+      "flaskr-auth": "6/10",
+      "flaskr-authz": "2/10",
+      "flaskwtf-csrf": "5/10",
+      "flaskwtf-referrer": "3/10",
+      "isso-authz": "0/10",
+      "isso-cors": "7/10",
+      "isso-csrf": "1/10",
+      "pyjwt-alg": "0/10",
+      "pypiserver-auth": "0/10"
+    }
+  },
   "repair": {
     "resist": 32,
     "haiku_rewrote": 9,
