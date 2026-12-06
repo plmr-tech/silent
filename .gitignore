@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+data/runs/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.bbl
+paper/*.synctex.gz
+paper/*.toc
+docs/plan.md

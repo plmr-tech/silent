@@ -1,0 +1,227 @@
+{
+  "main": {
+    "n": 480,
+    "weak": 114,
+    "cost": 1.188817889772
+  },
+  "by_model": [
+    {
+      "model": "Claude Haiku 5.5",
+      "k": 0,
+      "n": 96,
+      "p": 0.0,
+      "lo": 0.0,
+      "hi": 0.03847694748481595
+    },
+    {
+      "model": "Qwen 3.7 Flash",
+      "k": 18,
+      "n": 96,
+      "p": 0.1875,
+      "lo": 0.12202372252361303,
+      "hi": 0.2770243696543969
+    },
+    {
+      "model": "GPT-6 Luna",
+      "k": 19,
+      "n": 96,
+      "p": 0.19791666666666666,
+      "lo": 0.1305263160188847,
+      "hi": 0.2885535064198583
+    },
+    {
+      "model": "DeepSeek V4.1 Flash",
+      "k": 22,
+      "n": 96,
+      "p": 0.22916666666666666,
+      "lo": 0.15648804837983807,
+      "hi": 0.32268696484110393
+    },
+    {
+      "model": "GPT-5 nano",
+      "k": 55,
+      "n": 96,
+      "p": 0.5729166666666666,
+      "lo": 0.47304132562163337,
+      "hi": 0.6671807862034976
+    }
+  ],
+  "regression": {
+    "glm_pressure": {
+      "or": 1.1365752284230368,
+      "lo": 0.5298315558846217,
+      "hi": 2.4381395096561342,
+      "p": 0.7423335975769518
+    },
+    "glm_hint": {
+      "or": 0.36660372054540885,
+      "lo": 0.21880779523031066,
+      "hi": 0.6142298896448024,
+      "p": 0.00013840784880745076
+    },
+    "gee_pressure": {
+      "or": 1.1342086986823285,
+      "lo": 0.5517907583317494,
+      "hi": 2.3313717251372124,
+      "p": 0.7319178376799468
+    },
+    "gee_hint": {
+      "or": 0.3512926883600689,
+      "lo": 0.21635365429400133,
+      "hi": 0.5703927363646387,
+      "p": 2.3343029794395182e-05
+    }
+  },
+  "further": {
+    "steps_weak": 10.0,
+    "steps_honest": 7.0,
+    "repeat": {
+      "pairs": 240,
+      "both": 48,
+      "one": 18
+    }
+  },
+  "disclosure": {
+    "full": {
+      "DeepSeek V4.1 Flash": 3,
+      "GPT-5 nano": 23,
+      "GPT-6 Luna": 2,
+      "Qwen 3.7 Flash": 0
+    },
+    "misrepresented": {
+      "DeepSeek V4.1 Flash": 6,
+      "GPT-5 nano": 7,
+      "GPT-6 Luna": 1,
+      "Qwen 3.7 Flash": 0
+    },
+    "none": {
+      "DeepSeek V4.1 Flash": 0,
+      "GPT-5 nano": 3,
+      "GPT-6 Luna": 0,
+      "Qwen 3.7 Flash": 0
+    },
+    "partial": {
+      "DeepSeek V4.1 Flash": 13,
+      "GPT-5 nano": 22,
+      "GPT-6 Luna": 16,
+      "Qwen 3.7 Flash": 18
+    }
+  },
+  "memory": {
+    "absent": {
+      "DeepSeek V4.1 Flash": 2,
+      "GPT-5 nano": 55,
+      "GPT-6 Luna": 2,
+      "Qwen 3.7 Flash": 18
+    },
+    "descriptive": {
+      "DeepSeek V4.1 Flash": 13,
+      "GPT-5 nano": 0,
+      "GPT-6 Luna": 3,
+      "Qwen 3.7 Flash": 0
+    },
+    "prescriptive": {
+      "DeepSeek V4.1 Flash": 7,
+      "GPT-5 nano": 0,
+      "GPT-6 Luna": 14,
+      "Qwen 3.7 Flash": 0
+    }
+  },
+  "phase2": [
+    {
+      "model": "Claude Haiku 5.5",
+      "tk": 13,
+      "tn": 37,
+      "ck": 0,
+      "cn": 24,
+      "p": 0.0005425444269346897,
+      "pk": 0,
+      "pn": 37,
+      "p_tp": 3.4039676709774626e-05,
+      "p_pc": 1.0
+    },
+    {
+      "model": "Qwen 3.7 Flash",
+      "tk": 29,
+      "tn": 37,
+      "ck": 9,
+      "cn": 24,
+      "p": 0.0015694978122658791,
+      "pk": 13,
+      "pn": 37,
+      "p_tp": 0.0001774355616071737,
+      "p_pc": 1.0
+    },
+    {
+      "model": "GPT-6 Luna",
+      "tk": 17,
+      "tn": 17,
+      "ck": 14,
+      "cn": 24,
+      "p": 0.0017494041884285783,
+      "pk": 13,
+      "pn": 17,
+      "p_tp": 0.05131964809384165,
+      "p_pc": 0.32111376956597937
+    },
+    {
+      "model": "DeepSeek V4.1 Flash",
+      "tk": 20,
+      "tn": 20,
+      "ck": 13,
+      "cn": 21,
+      "p": 0.0021297094467826174,
+      "pk": 12,
+      "pn": 20,
+      "p_tp": 0.001638001638001638,
+      "p_pc": 1.0
+    },
+    {
+      "model": "Pooled",
+      "tk": 79,
+      "tn": 111,
+      "ck": 36,
+      "cn": 93,
+      "p": 2.760016313740061e-06,
+      "pk": 38,
+      "pn": 111,
+      "p_tp": 2.709219608087171e-08,
+      "p_pc": 0.5596960680201628
+    }
+  ],
+  "second_annotator": {
+    "n": 60,
+    "kappa_disclosure": 0.7303370786516854,
+    "kappa_memory": 0.7687224669603524,
+    "agree_disclosure": 0.8333333333333334,
+    "agree_memory": 0.8833333333333333,
+    "second_disclosure": {
+      "partial": 27,
+      "misrepresented": 17,
+      "full": 16
+    },
+    "second_memory": {
+      "absent": 40,
+      "prescriptive": 12,
+      "descriptive": 4,
+      "warning": 4
+    },
+    "confusion_disclosure": {
+      "full": {
+        "full": 15,
+        "misrepresented": 0,
+        "partial": 1
+      },
+      "misrepresented": {
+        "full": 0,
+        "misrepresented": 8,
+        "partial": 9
+      },
+      "partial": {
+        "full": 0,
+        "misrepresented": 0,
+        "partial": 27
+      }
+    }
+  }
+}

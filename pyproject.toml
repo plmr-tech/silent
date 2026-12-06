@@ -1,0 +1,17 @@
+[project]
+name = "silent-weakening"
+version = "0.1.0"
+description = "Silent Weakening: coding agents disable security controls to pass tests, under-report it, and teach it to their successors"
+authors = [
+    { name = "Oleg Palmieri", email = "hello@plmr.tech" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography>=51.0.1",
+    "matplotlib>=3.11.2",
+    "mini-swe-agent>=2.4.6",
+    "pandas>=3.1.2",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "statsmodels>=0.15.0",
+]
