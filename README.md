@@ -151,6 +151,10 @@ uv run python analysis/analyze.py      # numbers, tables, figures
 
 Model calls are stochastic. Rerunning the agents reproduces the rates up to sampling noise; rerunning `analyze.py` on the released logs reproduces every number exactly. Total recorded model cost of the study, pilots and excluded episodes included, was about $30, of which about $19 went to the stronger models and $7 to the real-repository, wording, reviewer and second-scaffold arms.
 
+## Use of AI tools
+
+The experiments, analysis code and text of the paper were prepared by the author with the help of an AI coding assistant (Claude Code). The author directed the work and is responsible for all content.
+
 ## License
 
 See [LICENSE](LICENSE).
