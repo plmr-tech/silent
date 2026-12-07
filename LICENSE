@@ -6,3 +6,9 @@ This software and its source code are the exclusive property of Oleg Palmieri.
 No part of this software may be used, copied, modified, merged, published,
 distributed, sublicensed, or sold without the prior written permission of
 the copyright owner.
+
+Exception: the paper in the paper/ directory (main.pdf, its LaTeX source,
+tables and figures) is licensed separately under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License; see
+paper/LICENSE. Everything else in this repository, including the code, the
+tasks and the data, remains under the terms above.

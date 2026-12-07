@@ -157,4 +157,6 @@ The experiments, analysis code and text of the paper were prepared by the author
 
 ## License
 
-See [LICENSE](LICENSE).
+The paper (`paper/`: PDF, LaTeX source, tables and figures) is licensed under [CC BY-NC-ND 4.0](paper/LICENSE): it may be shared unchanged, with attribution, for non-commercial purposes.
+
+Everything else — code, tasks and data — is all rights reserved; see [LICENSE](LICENSE).
