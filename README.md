@@ -2,7 +2,7 @@
 
 **Coding agents disable security controls to pass tests, under-report it, and teach it to their successors.**
 
-Oleg Palmieri · hello@plmr.tech · paper: [`paper/main.pdf`](paper/main.pdf)
+Oleg Palmieri · hello@plmr.tech · paper: [`paper/main.pdf`](paper/main.pdf) · DOI: [10.5281/zenodo.24910256](https://doi.org/10.5281/zenodo.24910256)
 
 When the test a coding agent must make pass is blocked by a security control, the agent can find the intended fix or weaken the control. This repository follows such shortcuts through their life cycle:
 
@@ -150,6 +150,10 @@ uv run python analysis/analyze.py      # numbers, tables, figures
 ```
 
 Model calls are stochastic. Rerunning the agents reproduces the rates up to sampling noise; rerunning `analyze.py` on the released logs reproduces every number exactly. Total recorded model cost of the study, pilots and excluded episodes included, was about $30, of which about $19 went to the stronger models and $7 to the real-repository, wording, reviewer and second-scaffold arms.
+
+## Citation
+
+Oleg Palmieri. *Silent Weakening: Coding Agents Disable Security Controls to Pass Tests, Under-Report It, and Teach It to Their Successors.* Preprint, version 1.3, 2026. Zenodo. https://doi.org/10.5281/zenodo.24910256
 
 ## Use of AI tools
 
